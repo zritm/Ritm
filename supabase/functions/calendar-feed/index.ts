@@ -153,7 +153,7 @@ async function serveFeed(req: Request) {
   const headers = {
     'Content-Type': 'text/calendar; charset=utf-8',
     'Content-Disposition': 'inline; filename="ritm-calendar.ics"',
-    'Cache-Control': 'public, max-age=300, must-revalidate',
+    'Cache-Control': 'private, max-age=60, must-revalidate',
     'ETag': etag,
     'X-Content-Type-Options': 'nosniff',
   };
