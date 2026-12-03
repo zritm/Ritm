@@ -94,7 +94,7 @@ export function openCalendarFeedManager() {
           disabled: state.busy,
           onclick: () => actionSheet({
             title: 'Перевыпустить ссылку?',
-            message: 'Старая ссылка сразу перестанет работать. В Google Calendar, Apple Calendar и у всех, кому ты её отправлял, потребуется заменить ссылку.',
+            message: 'Старая ссылка перестанет отдавать новые данные. В Google Calendar, Apple Calendar и у всех, кому ты её отправлял, потребуется заменить ссылку. Уже загруженные события могут оставаться в стороннем приложении до обновления или удаления подписки.',
             actions: [{ label: 'Перевыпустить', danger: true, onClick: rotate }],
           }),
         }, 'Перевыпустить ссылку'),
@@ -104,7 +104,7 @@ export function openCalendarFeedManager() {
           disabled: state.busy,
           onclick: () => actionSheet({
             title: 'Отключить трансляцию?',
-            message: 'Ссылка перестанет работать у тебя и у всех, кто на неё подписан.',
+            message: 'Ссылка перестанет отдавать новые данные. Уже загруженные события могут оставаться в Google Calendar или Apple Calendar до обновления или удаления подписки.',
             actions: [{ label: 'Отключить', danger: true, onClick: revoke }],
           }),
         }, 'Отключить ссылку'),
@@ -129,6 +129,8 @@ export function openCalendarFeedManager() {
     state.error = '';
     draw();
     try {
+      await Sync.syncNow(true);
+      if (Sync.status().pending > 0) throw new Error('Не удалось отправить последние изменения Ritm в облако. Проверь интернет и повтори попытку.');
       const result = await Sync.invokeFunction('calendar-feed', { action: 'status' });
       state.active = !!result.active;
       state.feedUrl = result.feedUrl || '';
@@ -146,6 +148,8 @@ export function openCalendarFeedManager() {
     state.error = '';
     draw();
     try {
+      await Sync.syncNow(true);
+      if (Sync.status().pending > 0) throw new Error('Сначала дождись синхронизации последних изменений Ritm.');
       const result = await Sync.invokeFunction('calendar-feed', { action: 'create', timeZone: localTimeZone() });
       state.active = !!result.active;
       state.feedUrl = result.feedUrl || '';
