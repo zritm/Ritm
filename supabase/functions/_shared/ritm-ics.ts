@@ -110,7 +110,7 @@ function buildVtimezone(timeZone: string) {
   const groups = new Map<string, { from: number; to: number; dates: string[] }>();
   let previousOffset = offsetAt(start, timeZone);
   let previousSample = start;
-  for (let sample = start + 86400000; sample <= end; sample += 86400000) {
+  for (let sample = start + 7 * 86400000; sample <= end; sample += 7 * 86400000) {
     const sampleOffset = offsetAt(sample, timeZone);
     if (sampleOffset === previousOffset) { previousSample = sample; continue; }
     let low = Math.floor(previousSample / 60000);
@@ -181,7 +181,9 @@ function reminderTrigger(reminder: any) {
 function eventLines(event: any, stamp: string, timeZone: string) {
   if (!event || event.deleted || !/^\d{4}-\d{2}-\d{2}$/.test(String(event.date || ''))) return [];
   const uid = String(event.icsUid || (String(event.id || crypto.randomUUID()) + '@ritm.local'));
-  const lines = ['BEGIN:VEVENT', 'UID:' + escapeText(uid), 'DTSTAMP:' + stamp];
+  const updatedAt = Number(event.updatedAt || 0);
+  const eventStamp = Number.isFinite(updatedAt) && updatedAt > 0 ? formatUtc(updatedAt) : stamp;
+  const lines = ['BEGIN:VEVENT', 'UID:' + escapeText(uid), 'DTSTAMP:' + eventStamp, 'LAST-MODIFIED:' + eventStamp];
   if (event.allDay) {
     const endDate = event.endDate && /^\d{4}-\d{2}-\d{2}$/.test(event.endDate) ? event.endDate : event.date;
     lines.push('DTSTART;VALUE=DATE:' + icsDate(event.date), 'DTEND;VALUE=DATE:' + icsDate(addDays(endDate, 1)));
@@ -224,6 +226,7 @@ function taskAsEvent(task: any) {
     date: task.date,
     allDay: !task.time,
     isTask: true,
+    updatedAt: task.updatedAt,
     repeat: { freq: 'none' },
   };
   if (task.time) {
