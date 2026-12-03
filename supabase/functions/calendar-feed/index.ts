@@ -45,7 +45,7 @@ function clients() {
 
 async function authenticate(req: Request) {
   const authorization = req.headers.get('Authorization') || '';
-  const token = authorization.replace(/^Bearer\\s+/i, '').trim();
+  const token = authorization.replace(/^Bearer\s+/i, '').trim();
   if (!token) throw new Response('Войдите в аккаунт Ritm.', { status: 401 });
   const { auth, admin } = clients();
   const { data: { user }, error } = await auth.auth.getUser(token);
@@ -54,13 +54,13 @@ async function authenticate(req: Request) {
 }
 
 function feedUrl(token: string) {
-  const base = env('SUPABASE_URL').replace(/\\/$/, '');
+  const base = env('SUPABASE_URL').replace(/\/$/, '');
   return base + '/functions/v1/calendar-feed?token=' + encodeURIComponent(token);
 }
 
 function safeTimeZone(value: unknown) {
   const candidate = String(value || 'UTC').trim();
-  if (!/^[A-Za-z0-9_+-]+(?:\\/[A-Za-z0-9_+-]+)*$/.test(candidate)) return 'UTC';
+  if (!/^[A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)*$/.test(candidate)) return 'UTC';
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: candidate }).format(new Date());
     return candidate;
