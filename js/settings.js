@@ -4,6 +4,7 @@ import * as S from './store.js';
 import { openSheet, actionSheet, group, groupTitle, groupNote, row, toggle, seg, selectInput, toast, ic } from './ui.js';
 import * as Sync from './sync.js';
 import * as Push from './push.js';
+import { openCalendarFeedManager } from './calendar-feed.js';
 
 const WIDGET_NAMES = {
   day: ['Прогресс дня', 'Кольцо выполнения дел и привычек'],
@@ -364,6 +365,18 @@ export function openSettings() {
                 : h('button', { class: 'row-btn', onclick: () => openSignIn(draw) }, 'Войти или создать аккаунт'))
               : h('div', { class: 'row' }, h('span', { class: 'dim small' }, 'Укажите адрес и ключ Supabase в файле config.js. Подробности в README.'))),
           sy.configured ? groupNote('У каждого аккаунта отдельные данные. При первом входе локальные данные объединяются с облачными; перед объединением создаётся резервная копия.') : null,
+          groupTitle('Трансляция календаря'),
+          group(
+            row('Мой календарь Ritm', sy.configured && sy.signedIn ? h('span', { class: 'dim' }, 'Ссылка для подписки') : h('span', { class: 'dim' }, 'Требуется вход'), { icon: 'calendar', iconColor: 'blue' }),
+            h('button', {
+              class: 'row-btn',
+              onclick: () => {
+                if (!sy.configured) { toast('Сначала настрой подключение Supabase'); return; }
+                if (!sy.signedIn) { openSignIn(draw); return; }
+                openCalendarFeedManager();
+              },
+            }, 'Настроить трансляцию')),
+          groupNote('Передавай личные события и незавершённые задачи с датой в Google Calendar, Apple Calendar или по секретной ссылке. Из внешних приложений данные Ritm изменить нельзя.'),
           groupTitle('Уведомления'),
           group(
             row('Push-уведомления', ps.supported ? (ps.subscribed ? h('span', { class: 'ok-text' }, 'Включены') : ps.permission === 'denied' ? h('span', { class: 'bad-text' }, 'Запрещены') : h('span', { class: 'dim' }, 'Выключены')) : h('span', { class: 'dim' }, 'Недоступны'), { icon: 'bell', iconColor: 'orange' }),
