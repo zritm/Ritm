@@ -141,3 +141,19 @@ grant all on public.calendar_subscriptions to service_role;
 
 -- После развёртывания sync-calendar-subscriptions создайте расписание в pg_cron.
 -- Инструкция и готовый запрос находятся в README.md.
+
+-- ---------------------------------------------------------------- персональная трансляция календаря Ritm (iCalendar)
+-- У каждой учётной записи одна ссылка. Токен зашифрован и проверяется по SHA-256-хешу.
+-- Клиентские роли не имеют доступа к таблице; операции выполняет calendar-feed Edge Function.
+create table if not exists public.calendar_feed_tokens (
+  user_id         uuid primary key references auth.users(id) on delete cascade,
+  token_hash      text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  encrypted_token text not null,
+  token_iv        text not null,
+  time_zone       text not null default 'UTC' check (char_length(time_zone) between 1 and 100),
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+alter table public.calendar_feed_tokens enable row level security;
+revoke all on public.calendar_feed_tokens from anon, authenticated;
+grant all on public.calendar_feed_tokens to service_role;
