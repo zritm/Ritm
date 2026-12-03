@@ -129,8 +129,6 @@ export function openCalendarFeedManager() {
     state.error = '';
     draw();
     try {
-      const synced = await Sync.syncNow(true);
-      if (!synced || Sync.status().pending > 0) throw new Error('Не удалось отправить последние изменения Ritm в облако. Проверь интернет и повтори попытку.');
       const result = await Sync.invokeFunction('calendar-feed', { action: 'status' });
       state.active = !!result.active;
       state.feedUrl = result.feedUrl || '';
