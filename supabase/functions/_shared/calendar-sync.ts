@@ -28,21 +28,30 @@ async function encryptionKey() {
   return crypto.subtle.importKey('raw', toArrayBuffer(raw), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-export async function encryptCalendarUrl(url: string) {
+export async function encryptCalendarSecret(value: string) {
   const key = await encryptionKey();
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: toArrayBuffer(iv) }, key, encoder.encode(url));
-  return { encryptedUrl: encodeBase64(new Uint8Array(encrypted)), urlIv: encodeBase64(iv) };
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: toArrayBuffer(iv) }, key, encoder.encode(value));
+  return { encryptedValue: encodeBase64(new Uint8Array(encrypted)), iv: encodeBase64(iv) };
+}
+
+export async function decryptCalendarSecret(encryptedValue: string, iv: string) {
+  const key = await encryptionKey();
+  const decrypted = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: toArrayBuffer(decodeBase64(iv)) },
+    key,
+    toArrayBuffer(decodeBase64(encryptedValue)),
+  );
+  return decoder.decode(decrypted);
+}
+
+export async function encryptCalendarUrl(url: string) {
+  const encrypted = await encryptCalendarSecret(url);
+  return { encryptedUrl: encrypted.encryptedValue, urlIv: encrypted.iv };
 }
 
 export async function decryptCalendarUrl(encryptedUrl: string, urlIv: string) {
-  const key = await encryptionKey();
-  const decrypted = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: toArrayBuffer(decodeBase64(urlIv)) },
-    key,
-    toArrayBuffer(decodeBase64(encryptedUrl)),
-  );
-  const url = decoder.decode(decrypted);
+  const url = await decryptCalendarSecret(encryptedUrl, urlIv);
   return validateGoogleCalendarUrl(url);
 }
 
