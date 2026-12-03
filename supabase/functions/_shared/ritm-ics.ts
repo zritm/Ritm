@@ -182,7 +182,7 @@ function eventLines(event: any, stamp: string, timeZone: string) {
   if (!event || event.deleted || !/^\d{4}-\d{2}-\d{2}$/.test(String(event.date || ''))) return [];
   const uid = String(event.icsUid || (String(event.id || crypto.randomUUID()) + '@ritm.local'));
   const updatedAt = Number(event.updatedAt || 0);
-  const eventStamp = Number.isFinite(updatedAt) && updatedAt > 0 ? formatUtc(updatedAt) : stamp;
+  const eventStamp = Number.isFinite(updatedAt) && updatedAt > 0 ? formatUtc(updatedAt) : '19700101T000000Z';
   const lines = ['BEGIN:VEVENT', 'UID:' + escapeText(uid), 'DTSTAMP:' + eventStamp, 'LAST-MODIFIED:' + eventStamp];
   if (event.allDay) {
     const endDate = event.endDate && /^\d{4}-\d{2}-\d{2}$/.test(event.endDate) ? event.endDate : event.date;
