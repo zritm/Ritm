@@ -129,8 +129,8 @@ export function openCalendarFeedManager() {
     state.error = '';
     draw();
     try {
-      await Sync.syncNow(true);
-      if (Sync.status().pending > 0) throw new Error('Не удалось отправить последние изменения Ritm в облако. Проверь интернет и повтори попытку.');
+      const synced = await Sync.syncNow(true);
+      if (!synced || Sync.status().pending > 0) throw new Error('Не удалось отправить последние изменения Ritm в облако. Проверь интернет и повтори попытку.');
       const result = await Sync.invokeFunction('calendar-feed', { action: 'status' });
       state.active = !!result.active;
       state.feedUrl = result.feedUrl || '';
@@ -148,8 +148,8 @@ export function openCalendarFeedManager() {
     state.error = '';
     draw();
     try {
-      await Sync.syncNow(true);
-      if (Sync.status().pending > 0) throw new Error('Сначала дождись синхронизации последних изменений Ritm.');
+      const synced = await Sync.syncNow(true);
+      if (!synced || Sync.status().pending > 0) throw new Error('Сначала дождись синхронизации последних изменений Ritm.');
       const result = await Sync.invokeFunction('calendar-feed', { action: 'create', timeZone: localTimeZone() });
       state.active = !!result.active;
       state.feedUrl = result.feedUrl || '';
