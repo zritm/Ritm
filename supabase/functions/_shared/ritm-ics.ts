@@ -1,6 +1,7 @@
 const DAY_CODES: Record<number, string> = { 0: 'SU', 1: 'MO', 2: 'TU', 3: 'WE', 4: 'TH', 5: 'FR', 6: 'SA' };
 const encoder = new TextEncoder();
 const zoneCache = new Map<string, string>();
+const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function pad(value: number, size = 2) { return String(value).padStart(size, '0'); }
 function icsDate(value: string) { return value.replaceAll('-', ''); }
@@ -58,10 +59,15 @@ function formatUtc(ms: number) {
     + 'T' + pad(date.getUTCHours()) + pad(date.getUTCMinutes()) + pad(date.getUTCSeconds()) + 'Z';
 }
 function zoneParts(ms: number, timeZone: string) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-  }).formatToParts(new Date(ms));
+  let formatter = formatterCache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    });
+    formatterCache.set(timeZone, formatter);
+  }
+  const parts = formatter.formatToParts(new Date(ms));
   return Object.fromEntries(parts.filter((part) => part.type !== 'literal').map((part) => [part.type, Number(part.value)])) as Record<string, number>;
 }
 function offsetAt(ms: number, timeZone: string) {
